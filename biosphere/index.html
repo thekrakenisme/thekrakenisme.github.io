@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biosphere: Pixel Aquarium</title>
+<meta name="description" content="A living pixel aquarium for Android. Build tanks, watch them grow, share them with friends.">
+<link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;background:#0f3533 linear-gradient(180deg,#1f6f6a 0%,#17504d 50%,#0f3533 100%);color:#e6fff7;
+ font:16px/1.5 ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;display:flex;flex-direction:column;align-items:center}
+main{width:100%;max-width:560px;padding:20px 18px 8px;flex:1}
+.art{display:block;width:100%;height:auto;image-rendering:pixelated;border:6px solid #0b1e1f;border-radius:14px;box-shadow:0 0 0 4px #cfeee8,0 10px 0 4px rgba(0,0,0,.25)}
+h1{font-size:24px;line-height:1.3;margin:26px 0 6px;color:#fff4e0;text-shadow:3px 3px 0 #0b1e1f;letter-spacing:.5px}
+p{margin:8px 0;color:#bfeee6}
+.btns{display:flex;flex-direction:column;gap:12px;margin:22px 0 8px}
+.btn{display:block;text-align:center;text-decoration:none;font:inherit;font-weight:700;font-size:18px;padding:15px 18px;border-radius:12px;border:4px solid #0b1e1f;cursor:pointer}
+.primary{background:#2e8b6e;color:#fff;box-shadow:0 5px 0 #0b1e1f}
+.primary:active{transform:translateY(3px);box-shadow:0 2px 0 #0b1e1f}
+.play{background:#fff4e0;color:#13302f;box-shadow:0 5px 0 #0b1e1f}
+.play:active{transform:translateY(3px);box-shadow:0 2px 0 #0b1e1f}
+.small{font-size:13px;color:#8fd8cc}
+.hide{display:none}
+footer{width:100%;max-width:560px;padding:18px;font-size:13px;color:#8fd8cc;text-align:center}
+footer a{color:#cfeee8}
+</style>
+</head><body>
+<main>
+ <img class="art" src="feature.png" width="1024" height="500" alt="Biosphere: a pixel aquarium with fish, plants and coral">
+
+ <!-- someone opened a shared tank link on Android without the app (or in an app's built-in browser) -->
+ <section id="share-android" class="hide">
+  <h1>Someone shared a tank with you</h1>
+  <p>Open it in Biosphere to visit it. Don't have the app yet? Get it on Google Play and the shared tank opens the first time you start it.</p>
+  <div class="btns">
+   <a class="btn primary" id="open">Open in Biosphere</a>
+   <a class="btn play" id="get-share">Get it on Google Play</a>
+  </div>
+ </section>
+
+ <!-- a shared tank link on iPhone, desktop or anything that isn't Android -->
+ <section id="share-other" class="hide">
+  <h1>Someone shared a tank with you</h1>
+  <p>Shared tanks open in the Biosphere app, which is on Google Play for Android. Open this link on an Android phone or tablet to visit the tank.</p>
+  <p class="small">iPhone and PC versions may come later.</p>
+  <div class="btns"><a class="btn play" id="get-other">Get it on Google Play</a></div>
+ </section>
+
+ <!-- plain landing page, no tank in the link -->
+ <section id="landing" class="hide">
+  <h1>Biosphere: Pixel Aquarium</h1>
+  <p>A colorful, living world behind the glass. Build tanks, watch them grow, and share them with friends.</p>
+  <div class="btns"><a class="btn play" id="get-landing">Get it on Google Play</a></div>
+  <p class="small">Available for Android. iPhone and PC versions may come later.</p>
+ </section>
+</main>
+<footer><a href="privacy/">Privacy policy</a> · Biosphere is made by an independent developer</footer>
+<script>
+// Share links look like https://thekrakenisme.github.io/biosphere/#t1z.<code> (also #t1.<code>, or ?tank=<code>).
+// If Biosphere is installed, Android App Links open the app directly and this page never loads.
+// Everyone else lands here: Android gets "open the app" plus a Play link that carries the tank
+// through the Play Install Referrer; other devices get a short "Android only, for now" note.
+(function(){
+ var PKG='com.biosphere.pixelaquarium';
+ var src=location.hash+' '+location.search;
+ var m=src.match(/(?:^#|[?&]tank=)(t1z?\.[A-Za-z0-9_-]+)/)||src.match(/[#](t1z?\.[A-Za-z0-9_-]+)/);
+ var code=m?m[1]:null;
+ var android=/Android/i.test(navigator.userAgent);
+ var play='https://play.google.com/store/apps/details?id='+PKG;
+ var playTank=code?play+'&referrer='+encodeURIComponent('tank='+code):play;
+ function show(id){document.getElementById(id).classList.remove('hide')}
+ function link(id,href){var a=document.getElementById(id);if(a)a.href=href}
+ link('get-landing',play);link('get-other',play);link('get-share',playTank);
+ if(code&&android){
+  // intent:// cannot carry a #fragment, so the tank rides in the query string here
+  var target='thekrakenisme.github.io/biosphere/?tank='+code;
+  link('open','intent://'+target+'#Intent;scheme=https;package='+PKG+';S.browser_fallback_url='+encodeURIComponent(playTank)+';end');
+  show('share-android');
+ }else if(code){show('share-other')}
+ else show('landing');
+})();
+</script>
+</body></html>
